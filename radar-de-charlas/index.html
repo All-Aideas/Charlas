@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar de charlas</title>
+<meta name="claude:search" content="Lista de eventos de inteligencia artificial e innovación con convocatoria de oradores. Muestra qué cierra primero, dónde es y el link para postularse. También: call for speakers, call for papers, agenda de charlas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#000,#fff);--dim:light-dark(#595959,#adadad);--line:light-dark(#cfcfcf,#3a3a3a);--red:light-dark(#e4002b,#ff4a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+header{background:#e4002b;color:#fff}
+header>div,main{max-width:1000px;margin:auto;padding:28px 16px}
+h1{font-size:clamp(34px,8vw,52px)}header p{margin:10px 0 0;font-weight:500}
+h2{font-size:22px;border-top:6px solid var(--ink);padding:12px 0 6px;margin-top:20px}
+article{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 24px;padding:20px 0;border-bottom:1px solid var(--line)}
+.n{font-size:52px}.n.u{color:var(--red)}.n+span{display:block;font-size:14px;color:var(--dim);margin-top:4px}.n.t{font-size:22px}
+h3{font-size:21px;line-height:1.15}p{margin:6px 0 0}.m{color:var(--dim);font-size:15px}
+.new{color:var(--red);font-weight:700}
+a.b{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:0 18px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+a.b:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media(max-width:600px){article{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div><h1>Radar de charlas</h1><p id="s">Cargando la lista…</p></div></header>
+<main id="l"></main>
+<script>{
+const $=i=>document.getElementById(i),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const D=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(...s.split('-').map((v,i)=>i==1?v-1:+v)):null;
+const n=new Date(),hoy=new Date(n.getFullYear(),n.getMonth(),n.getDate()),dif=d=>Math.round((d-hoy)/864e5);
+const f=d=>d.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
+const card=e=>{const a=E('article'),L=E('div'),R=E('div'),d=D(e.cierra),k=d&&dif(d);
+ if(e.convocatoria=='pronto')L.append(E('div','n t','Aún no abrió'));
+ else if(d){L.append(E('div','n'+(k<=14?' u':''),k==0?'Hoy':k),E('span','',(k==0?'':k==1?'día para el cierre, ':'días para el cierre, ')+f(d)))}
+ else L.append(E('div','n t','Sin fecha de cierre'));
+ const t=E('h3','',e.evento),q=D(e.encontrado);R.append(t);
+ const m=E('p','m',[e.fecha,e.lugar,e.modalidad!='Sin dato'&&e.modalidad].filter(Boolean).join(' · '));
+ if(q&&-dif(q)<7)m.prepend(E('span','new','Nuevo · '));
+ R.append(m,E('p','',e.porque));if(e.ojo)R.append(E('p','m','Ojo: '+e.ojo));
+ if(/^https:\/\//.test(e.link||'')){const b=E('a','b','Ver convocatoria');b.href=e.link;b.target='_blank';b.rel='noopener';R.append(b)}
+ R.append(E('p','m','Lo encontró '+e.por+(q?' el '+f(q):'')));a.append(L,R);return a};
+fetch('eventos.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{
+ x=x.filter(e=>{const d=D(e.cierra);return !d||dif(d)>=0});
+ const ab=x.filter(e=>e.convocatoria=='abierta').sort((a,b)=>(a.cierra||'9')<(b.cierra||'9')?-1:1),pr=x.filter(e=>e.convocatoria=='pronto');
+ $('s').textContent=ab.length+(ab.length==1?' convocatoria abierta':' convocatorias abiertas')+', la que cierra antes va primero.';
+ for(const [t,g] of [['Para postularte ahora',ab],['Para tener en la mira',pr]])if(g.length)$('l').append(E('h2','',t),...g.map(card));
+}).catch(()=>{$('s').textContent='No se pudo cargar la lista. Recargá la página.'});
+}</script></body></html>
