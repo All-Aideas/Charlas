@@ -1,5 +1,9 @@
 # STATUS · Charlas
 
+## Revisión de cierre · 01/01/2027 · 🟢 ChatGPT
+
+Radar de convocatorias. 3 casos con fechas y carga simulada. Falta validar navegación y pantallas de todas las charlas. El control de cierre comprueba la base documental y ejecuta las pruebas registradas. No certifica la cobertura de todas las funciones. Pendiente integrar esta rama en la copia de trabajo.
+
 Última actualización: 2027-01-01
 
 | Función | Estado | Detalle |

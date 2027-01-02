@@ -25,7 +25,11 @@ a.b:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 <main id="l"></main>
 <script>{
 const $=i=>document.getElementById(i),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const D=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(...s.split('-').map((v,i)=>i==1?v-1:+v)):null;
+const D=s=>{
+ if(typeof s!=='string'||!/^\d{4}-\d\d-\d\d$/.test(s))return null;
+ const [y,m,d]=s.split('-').map(Number),fecha=new Date(y,m-1,d);
+ return fecha.getFullYear()===y&&fecha.getMonth()===m-1&&fecha.getDate()===d?fecha:null
+};
 const n=new Date(),hoy=new Date(n.getFullYear(),n.getMonth(),n.getDate()),dif=d=>Math.round((d-hoy)/864e5);
 const f=d=>d.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
 const card=e=>{const a=E('article'),L=E('div'),R=E('div'),d=D(e.cierra),k=d&&dif(d);
@@ -38,10 +42,14 @@ const card=e=>{const a=E('article'),L=E('div'),R=E('div'),d=D(e.cierra),k=d&&dif
  R.append(m,E('p','',e.porque));if(e.ojo)R.append(E('p','m','Ojo: '+e.ojo));
  if(/^https:\/\//.test(e.link||'')){const b=E('a','b','Ver convocatoria');b.href=e.link;b.target='_blank';b.rel='noopener';R.append(b)}
  R.append(E('p','m','Lo encontró '+e.por+(q?' el '+f(q):'')));a.append(L,R);return a};
-fetch('eventos.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{
+console.info('[INICIO] cargar eventos');
+fetch('eventos.json').then(r=>{if(!r.ok)throw new Error('HTTP');return r.json()}).then(x=>{
  x=x.filter(e=>{const d=D(e.cierra);return !d||dif(d)>=0});
  const ab=x.filter(e=>e.convocatoria=='abierta').sort((a,b)=>(a.cierra||'9')<(b.cierra||'9')?-1:1),pr=x.filter(e=>e.convocatoria=='pronto');
  $('s').textContent=ab.length+(ab.length==1?' convocatoria abierta':' convocatorias abiertas')+', la que cierra antes va primero.';
  for(const [t,g] of [['Para postularte ahora',ab],['Para tener en la mira',pr]])if(g.length)$('l').append(E('h2','',t),...g.map(card));
-}).catch(()=>{$('s').textContent='No se pudo cargar la lista. Recargá la página.'});
+ console.info('[OK] cargar eventos');
+}).catch(err=>{
+ console.error('[ERROR] index.html · cargar eventos · '+(err.message==='HTTP'?'HTTP':err instanceof SyntaxError?'JSON inválido':'red o formato'));
+ $('s').textContent='No se pudo cargar la lista. Recargá la página.'});
 }</script></body></html>
